@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Client Life-Events Dashboard</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --accent: #2563eb;
+      --planned: #10b981;
+      --tentative: #f59e0b;
+      --completed: #64748b;
+      --cancelled: #ef4444;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+    }
+    .container { max-width: 1220px; margin: 0 auto; padding: 24px 20px 48px; }
+    header {
+      display: flex; flex-wrap: wrap; justify-content: space-between;
+      align-items: center; gap: 12px; margin-bottom: 22px;
+    }
+    h1 { margin: 0; font-size: 1.55rem; font-weight: 700; }
+    h2 { margin: 0 0 12px; font-size: 1.1rem; font-weight: 650; }
+    h3 { margin: 0 0 8px; font-size: 0.95rem; font-weight: 600; }
+    .muted { color: var(--muted); font-size: 0.9rem; margin: 0; }
+    .small { font-size: 0.82rem; }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 14px; margin-bottom: 20px;
+    }
+    .kpi-card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 12px; padding: 16px;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+    }
+    .kpi-label { font-size: 0.8rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    .kpi-value { font-size: 1.65rem; font-weight: 700; margin-top: 4px; }
+    .kpi-sub { font-size: 0.82rem; color: var(--muted); margin-top: 4px; }
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 12px; padding: 20px; margin-bottom: 20px;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+    }
+    .two-col {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+      gap: 20px; margin-bottom: 20px;
+    }
+    .two-col .card { margin-bottom: 0; }
+    .chart-wrap { overflow-x: auto; }
+    .chart-svg { width: 100%; height: auto; display: block; }
+    .axis-label { font-size: 11px; fill: #475569; }
+    .axis-label-highlight { fill: #dc2626; font-weight: 700; }
+    .bar-total { font-size: 11px; font-weight: 600; fill: #0f172a; }
+    .bar-total-highlight { fill: #dc2626; font-weight: 700; }
+    .event-highlight { color: #dc2626; font-weight: 700; }
+    .row-highlight { background: #fef2f2; }
+    .row-highlight td:first-child { box-shadow: inset 3px 0 0 #dc2626; }
+    .legend { display: flex; flex-wrap: wrap; gap: 14px; margin-bottom: 10px; font-size: 0.84rem; }
+    .legend-item { display: inline-flex; align-items: center; gap: 6px; }
+    .dot { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
+    .section-head {
+      display: flex; flex-wrap: wrap; justify-content: space-between;
+      align-items: flex-start; gap: 10px; margin-bottom: 14px;
+    }
+    .eval-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 16px; margin-bottom: 16px;
+    }
+    .eval-box {
+      border: 1px solid var(--border); border-radius: 10px; padding: 14px; background: #fcfcfd;
+    }
+    .meter-row { margin-bottom: 10px; }
+    .meter-head { display: flex; justify-content: space-between; font-size: 0.85rem; margin-bottom: 4px; }
+    .meter-track { height: 8px; background: #e2e8f0; border-radius: 999px; overflow: hidden; }
+    .meter-fill { height: 100%; border-radius: 999px; }
+    .subhead { margin-top: 12px; margin-bottom: 8px; }
+    .audit-grid { display: flex; flex-wrap: wrap; gap: 8px; }
+    .audit-chip {
+      border-radius: 8px; padding: 6px 10px; font-size: 0.8rem;
+      display: flex; flex-direction: column; min-width: 82px;
+      border: 1px solid transparent;
+    }
+    .badge-pass { background: #ecfdf5; border-color: #a7f3d0; color: #065f46; }
+    .badge-warn { background: #fef2f2; border-color: #fecaca; color: #991b1b; }
+    .controls {
+      display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 14px;
+    }
+    input[type="search"], select {
+      padding: 8px 12px; border: 1px solid #cbd5e1; border-radius: 8px;
+      font-size: 0.88rem; background: #fff; color: var(--text);
+    }
+    input[type="search"] { min-width: 240px; flex: 1; max-width: 360px; }
+    .filter-btn {
+      border: 1px solid #cbd5e1; background: #fff; color: var(--text);
+      padding: 7px 12px; border-radius: 999px; font-size: 0.82rem; cursor: pointer;
+    }
+    .filter-btn.active { background: var(--text); color: #fff; border-color: var(--text); }
+    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+    th, td { text-align: left; padding: 11px 10px; border-bottom: 1px solid var(--border); vertical-align: top; }
+    th { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }
+    .pill {
+      display: inline-block; padding: 2px 9px; border-radius: 999px;
+      font-size: 0.76rem; font-weight: 600; white-space: nowrap;
+    }
+    .pill-planned { background: #d1fae5; color: #065f46; }
+    .pill-tentative { background: #fef3c7; color: #92400e; }
+    .pill-completed { background: #e2e8f0; color: #334155; }
+    .pill-cancelled { background: #fee2e2; color: #991b1b; }
+    .pill-review { background: #fff7ed; color: #c2410c; border: 1px solid #fdba74; }
+    .pill-ok { background: #f0fdf4; color: #166534; }
+    .pill-info { background: #eff6ff; color: #1d4ed8; }
+    .pill-muted { background: #f1f5f9; color: #475569; margin: 2px 4px 2px 0; }
+    .quote { font-style: italic; color: #334155; }
+    .history-note { font-size: 0.78rem; color: var(--muted); margin-top: 4px; }
+    .empty-chart { padding: 28px; text-align: center; color: var(--muted); }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>Client Life-Events Intelligence Dashboard</h1>
+        <p class="muted">Counsellor portfolio view aggregated chronologically across call transcripts &middot; Generated 2026-12-25 10:26 UTC</p>
+      </div>
+      <span class="pill pill-ok">Privacy Guardrails Active &middot; Zero PII Stored</span>
+    </header>
+
+    <section class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-label">Calls Processed</div>
+        <div class="kpi-value">12</div>
+        <div class="kpi-sub">11 unique clients</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Current Client Events</div>
+        <div class="kpi-value">11</div>
+        <div class="kpi-sub">Planned: 7 &middot; Tentative: 2</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Needs Human Review</div>
+        <div class="kpi-value">3</div>
+        <div class="kpi-sub">Uncertain or imprecise dates</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Privacy Actions</div>
+        <div class="kpi-value">2</div>
+        <div class="kpi-sub">PII (Personally Identifiable Information) / health scrubbed</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Strict Eval F1</div>
+        <div class="kpi-value">91.7%</div>
+        <div class="kpi-sub">Exact type + person + status + date</div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="section-head">
+        <div>
+          <h2>Counsellor Action Horizon (By Target Date &amp; Status)</h2>
+          <p class="muted">Highlights upcoming liquidity/planning timelines vs completed and unscheduled events.</p>
+        </div>
+        <div class="legend">
+          <span class="legend-item"><span class="dot" style="background:#10b981"></span>Planned</span>
+          <span class="legend-item"><span class="dot" style="background:#f59e0b"></span>Tentative</span>
+          <span class="legend-item"><span class="dot" style="background:#64748b"></span>Completed</span>
+          <span class="legend-item"><span class="dot" style="background:#ef4444"></span>Cancelled</span>
+        </div>
+      </div>
+      <div class="chart-wrap"><svg viewBox="0 0 718 240" class="chart-svg" role="img" aria-label="Events by date and status">
+<line x1="42" y1="196.0" x2="698" y2="196.0" stroke="#e2e8f0" stroke-dasharray="3,3" />
+<text x="34" y="200.0" text-anchor="end" class="axis-label">0</text>
+<line x1="42" y1="138.7" x2="698" y2="138.7" stroke="#e2e8f0" stroke-dasharray="3,3" />
+<text x="34" y="142.7" text-anchor="end" class="axis-label">1</text>
+<line x1="42" y1="81.3" x2="698" y2="81.3" stroke="#e2e8f0" stroke-dasharray="3,3" />
+<text x="34" y="85.3" text-anchor="end" class="axis-label">2</text>
+<line x1="42" y1="24.0" x2="698" y2="24.0" stroke="#e2e8f0" stroke-dasharray="3,3" />
+<text x="34" y="28.0" text-anchor="end" class="axis-label">3</text>
+<rect x="61.0" y="138.7" width="44.0" height="57.3" rx="3" fill="#64748b"><title>2025-12 | Completed: 1</title></rect>
+<text x="83.0" y="132.7" text-anchor="middle" class="bar-total">1</text>
+<text x="83.0" y="224" text-anchor="middle" class="axis-label">2025-12</text>
+<rect x="143.0" y="138.7" width="44.0" height="57.3" rx="3" fill="#64748b"><title>2026-08 | Completed: 1</title></rect>
+<text x="165.0" y="132.7" text-anchor="middle" class="bar-total">1</text>
+<text x="165.0" y="224" text-anchor="middle" class="axis-label">2026-08</text>
+<rect x="225.0" y="81.3" width="44.0" height="114.7" rx="3" fill="#10b981"><title>2026-11 | Planned: 2</title></rect>
+<text x="247.0" y="75.3" text-anchor="middle" class="bar-total">2</text>
+<text x="247.0" y="224" text-anchor="middle" class="axis-label">2026-11</text>
+<rect x="307.0" y="138.7" width="44.0" height="57.3" rx="3" fill="#10b981"><title>2027-02 | Planned: 1</title></rect>
+<text x="329.0" y="132.7" text-anchor="middle" class="bar-total">1</text>
+<text x="329.0" y="224" text-anchor="middle" class="axis-label">2027-02</text>
+<rect x="389.0" y="138.7" width="44.0" height="57.3" rx="3" fill="#10b981"><title>2027-03 | Planned: 1</title></rect>
+<text x="411.0" y="132.7" text-anchor="middle" class="bar-total">1</text>
+<text x="411.0" y="224" text-anchor="middle" class="axis-label">2027-03</text>
+<rect x="471.0" y="138.7" width="44.0" height="57.3" rx="3" fill="#10b981"><title>2027-09 | Planned: 1</title></rect>
+<text x="493.0" y="132.7" text-anchor="middle" class="bar-total">1</text>
+<text x="493.0" y="224" text-anchor="middle" class="axis-label">2027-09</text>
+<rect x="553.0" y="138.7" width="44.0" height="57.3" rx="3" fill="#10b981"><title>2027 | Planned: 1</title></rect>
+<text x="575.0" y="132.7" text-anchor="middle" class="bar-total">1</text>
+<text x="575.0" y="224" text-anchor="middle" class="axis-label">2027</text>
+<rect x="635.0" y="138.7" width="44.0" height="57.3" rx="3" fill="#10b981"><title>Unscheduled | Planned: 1</title></rect>
+<rect x="635.0" y="24.0" width="44.0" height="114.7" rx="3" fill="#f59e0b"><title>Unscheduled | Tentative: 2</title></rect>
+<text x="657.0" y="18.0" text-anchor="middle" class="bar-total">3</text>
+<text x="657.0" y="224" text-anchor="middle" class="axis-label">Unscheduled</text>
+</svg></div>
+    </section>
+
+    <section class="two-col">
+      <div class="card">
+        <h2>Events by Category</h2>
+        <p class="muted small" style="margin-bottom:8px;">Priority events highlighted in bold red: <strong style="color:#dc2626;">Wedding</strong> &amp; <strong style="color:#dc2626;">Birth</strong></p>
+        <div class="chart-wrap"><svg viewBox="0 0 480 228" class="chart-svg" role="img" aria-label="Events by type">
+<text x="118" y="30" text-anchor="end" class="axis-label axis-label-highlight">Wedding</text>
+<rect x="128" y="17" width="308" height="18" rx="4" fill="#f1f5f9" />
+<rect x="128" y="17" width="308.0" height="18" rx="4" fill="#dc2626"><title>Wedding: 4</title></rect>
+<text x="444" y="30" class="bar-total bar-total-highlight">4</text>
+<text x="118" y="64" text-anchor="end" class="axis-label">Child Education</text>
+<rect x="128" y="51" width="308" height="18" rx="4" fill="#f1f5f9" />
+<rect x="128" y="51" width="77.0" height="18" rx="4" fill="#2563eb"><title>Child Education: 1</title></rect>
+<text x="444" y="64" class="bar-total">1</text>
+<text x="118" y="98" text-anchor="end" class="axis-label axis-label-highlight">Birth</text>
+<rect x="128" y="85" width="308" height="18" rx="4" fill="#f1f5f9" />
+<rect x="128" y="85" width="77.0" height="18" rx="4" fill="#dc2626"><title>Birth: 1</title></rect>
+<text x="444" y="98" class="bar-total bar-total-highlight">1</text>
+<text x="118" y="132" text-anchor="end" class="axis-label">Home Purchase</text>
+<rect x="128" y="119" width="308" height="18" rx="4" fill="#f1f5f9" />
+<rect x="128" y="119" width="154.0" height="18" rx="4" fill="#2563eb"><title>Home Purchase: 2</title></rect>
+<text x="444" y="132" class="bar-total">2</text>
+<text x="118" y="166" text-anchor="end" class="axis-label">Job Change</text>
+<rect x="128" y="153" width="308" height="18" rx="4" fill="#f1f5f9" />
+<rect x="128" y="153" width="154.0" height="18" rx="4" fill="#2563eb"><title>Job Change: 2</title></rect>
+<text x="444" y="166" class="bar-total">2</text>
+<text x="118" y="200" text-anchor="end" class="axis-label">Retirement</text>
+<rect x="128" y="187" width="308" height="18" rx="4" fill="#f1f5f9" />
+<rect x="128" y="187" width="77.0" height="18" rx="4" fill="#2563eb"><title>Retirement: 1</title></rect>
+<text x="444" y="200" class="bar-total">1</text>
+</svg></div>
+      </div>
+      <div class="card">
+        <h2>Events by Family Member</h2>
+        <div class="chart-wrap"><svg viewBox="0 0 480 228" class="chart-svg" role="img" aria-label="Events by person">
+<text x="118" y="30" text-anchor="end" class="axis-label">Self</text>
+<rect x="128" y="17" width="308" height="18" rx="4" fill="#f1f5f9" />
+<rect x="128" y="17" width="308.0" height="18" rx="4" fill="#0f766e"><title>Self: 4</title></rect>
+<text x="444" y="30" class="bar-total">4</text>
+<text x="118" y="64" text-anchor="end" class="axis-label">Spouse</text>
+<rect x="128" y="51" width="308" height="18" rx="4" fill="#f1f5f9" />
+<text x="444" y="64" class="bar-total">0</text>
+<text x="118" y="98" text-anchor="end" class="axis-label">Son</text>
+<rect x="128" y="85" width="308" height="18" rx="4" fill="#f1f5f9" />
+<rect x="128" y="85" width="308.0" height="18" rx="4" fill="#0f766e"><title>Son: 4</title></rect>
+<text x="444" y="98" class="bar-total">4</text>
+<text x="118" y="132" text-anchor="end" class="axis-label">Daughter</text>
+<rect x="128" y="119" width="308" height="18" rx="4" fill="#f1f5f9" />
+<rect x="128" y="119" width="154.0" height="18" rx="4" fill="#0f766e"><title>Daughter: 2</title></rect>
+<text x="444" y="132" class="bar-total">2</text>
+<text x="118" y="166" text-anchor="end" class="axis-label">Parent</text>
+<rect x="128" y="153" width="308" height="18" rx="4" fill="#f1f5f9" />
+<text x="444" y="166" class="bar-total">0</text>
+<text x="118" y="200" text-anchor="end" class="axis-label">Grandchild</text>
+<rect x="128" y="187" width="308" height="18" rx="4" fill="#f1f5f9" />
+<rect x="128" y="187" width="77.0" height="18" rx="4" fill="#0f766e"><title>Grandchild: 1</title></rect>
+<text x="444" y="200" class="bar-total">1</text>
+</svg></div>
+      </div>
+    </section>
+
+    
+    <section class="card">
+      <div class="section-head">
+        <div>
+          <h2>Evaluation Against Ground Truth</h2>
+          <p class="muted">1-to-1 per-call match on (event_type, person, status, event_date).</p>
+        </div>
+        <span class="pill pill-info">Empty-Call Specificity: 75% (3/4)</span>
+      </div>
+      <div class="eval-grid">
+        <div class="eval-box">
+          <h3>Strict Match (Type + Person + Status + Date)</h3>
+          <div class="meter-row"><div class="meter-head"><span>Precision</span><strong>84.6%</strong></div><div class="meter-track"><div class="meter-fill" style="width:84.6%;background:#0f766e;"></div></div></div>
+          <div class="meter-row"><div class="meter-head"><span>Recall</span><strong>100.0%</strong></div><div class="meter-track"><div class="meter-fill" style="width:100.0%;background:#0284c7;"></div></div></div>
+          <div class="meter-row"><div class="meter-head"><span>F1 Score</span><strong>91.7%</strong></div><div class="meter-track"><div class="meter-fill" style="width:91.7%;background:#2563eb;"></div></div></div>
+          <p class="muted small">TP=11 &middot; FP=2 &middot; FN=0</p>
+          <p class="muted small" style="margin-top:4px;"><strong>TP:</strong> True Positive &middot; <strong>FP:</strong> False Positive &middot; <strong>FN:</strong> False Negative</p>
+        </div>
+        <div class="eval-box">
+          <h3>Core Match (Type + Person + Status)</h3>
+          <div class="meter-row"><div class="meter-head"><span>Precision</span><strong>84.6%</strong></div><div class="meter-track"><div class="meter-fill" style="width:84.6%;background:#0f766e;"></div></div></div>
+          <div class="meter-row"><div class="meter-head"><span>Recall</span><strong>100.0%</strong></div><div class="meter-track"><div class="meter-fill" style="width:100.0%;background:#0284c7;"></div></div></div>
+          <div class="meter-row"><div class="meter-head"><span>F1 Score</span><strong>91.7%</strong></div><div class="meter-track"><div class="meter-fill" style="width:91.7%;background:#7c3aed;"></div></div></div>
+          <p class="muted small">Date exactness on core: 100% &middot; Review agreement: 100%</p>
+        </div>
+      </div>
+      <h3 class="subhead">Per-Call Audit</h3>
+      <div class="audit-grid"><div class="audit-chip badge-pass"><strong>T01</strong><span>Exact Match</span></div><div class="audit-chip badge-pass"><strong>T02</strong><span>Exact Match</span></div><div class="audit-chip badge-warn"><strong>T03</strong><span>FP:2 FN:0</span></div><div class="audit-chip badge-pass"><strong>T04</strong><span>Exact Match</span></div><div class="audit-chip badge-pass"><strong>T05</strong><span>Exact Match</span></div><div class="audit-chip badge-pass"><strong>T06</strong><span>Exact Match</span></div><div class="audit-chip badge-pass"><strong>T07</strong><span>Exact Match</span></div><div class="audit-chip badge-pass"><strong>T08</strong><span>Exact Match</span></div><div class="audit-chip badge-pass"><strong>T09</strong><span>Exact Match</span></div><div class="audit-chip badge-pass"><strong>T10</strong><span>Exact Match</span></div><div class="audit-chip badge-pass"><strong>T11</strong><span>Exact Match</span></div><div class="audit-chip badge-pass"><strong>T12</strong><span>Exact Match</span></div></div>
+      <p class="muted small" style="margin-top:8px;"><strong>T01&ndash;T12:</strong> Transcript / Call IDs &middot; <strong>FP:</strong> False Positive &middot; <strong>FN:</strong> False Negative</p>
+    </section>
+    
+
+    <section class="card">
+      <div class="section-head">
+        <div>
+          <h2>Client Current-State Explorer (<code>client_events.json</code>)</h2>
+          <p class="muted">Latest known state per client with multi-call history and verbatim turn evidence.</p>
+        </div>
+      </div>
+      <div class="controls">
+        <input id="searchBox" type="search" placeholder="Search client ID, quote, or call ID..." />
+        <select id="typeFilter">
+          <option value="all">All Event Types</option>
+          <option value="wedding">Wedding</option><option value="child_education">Child Education</option><option value="birth">Birth</option><option value="home_purchase">Home Purchase</option><option value="job_change">Job Change</option><option value="retirement">Retirement</option>
+        </select>
+        <button class="filter-btn active" data-filter="all">All</button>
+        <button class="filter-btn" data-filter="review">Needs Review</button>
+        <button class="filter-btn" data-filter="planned">Planned</button>
+        <button class="filter-btn" data-filter="tentative">Tentative</button>
+        <button class="filter-btn" data-filter="completed">Completed</button>
+        <button class="filter-btn" data-filter="cancelled">Cancelled</button>
+      </div>
+      <div class="chart-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Client</th>
+              <th>Event &amp; Person</th>
+              <th>Status</th>
+              <th>Target Date</th>
+              <th>Review</th>
+              <th>Call Lineage &amp; Evidence</th>
+            </tr>
+          </thead>
+          <tbody id="eventsBody"></tbody>
+        </table>
+      </div>
+      <div style="margin-top: 16px;">
+        <span class="muted small">Clients evaluated with 0 qualifying events: </span>
+        <span class="pill pill-muted">CL-02 (T02)</span><span class="pill pill-muted">CL-06 (T06)</span><span class="pill pill-muted">CL-08 (T08)</span>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const EVENTS = [{"event_type": "wedding", "person": "daughter", "status": "planned", "event_date": "2027-02", "evidence_turns": [4], "evidence_quote": "Ab February mein karenge.", "needs_review": false, "last_call_id": "T09", "last_call_date": "2026-10-20", "source_calls": ["T01", "T09"], "history": [{"status": "planned", "event_date": "2026-12", "call_id": "T01", "call_date": "2026-08-12", "evidence_turns": [4], "evidence_quote": "Haan, beti ki shaadi hai December mein. Venue book ho gaya hai.", "needs_review": false}, {"status": "cancelled", "event_date": "2026-12", "call_id": "T09", "call_date": "2026-10-20", "evidence_turns": [1, 2], "evidence_quote": "shaadi ke liye December ka redemption process kar dein? ... Ruk jaiye, woh December wali date cancel ho gayi.", "needs_review": false}], "client_id": "CL-01"}, {"event_type": "wedding", "person": "son", "status": "tentative", "event_date": null, "evidence_turns": [4], "evidence_quote": "Do-teen saal baad dekhenge, woh bhi agar woh maane toh", "needs_review": true, "last_call_id": "T03", "last_call_date": "2026-08-27", "source_calls": ["T03"], "history": [], "client_id": "CL-03"}, {"event_type": "job_change", "person": "son", "status": "planned", "event_date": null, "evidence_turns": [2], "evidence_quote": "abhi toh woh naukri mein settle ho raha hai", "needs_review": false, "last_call_id": "T03", "last_call_date": "2026-08-27", "source_calls": ["T03"], "history": [], "client_id": "CL-03"}, {"event_type": "child_education", "person": "son", "status": "planned", "event_date": "2027-09", "evidence_turns": [2, 4], "evidence_quote": "beta agle saal MS ke liye jaa raha hai, Germany. Admit letter aa gaya. ... September intake.", "needs_review": false, "last_call_id": "T04", "last_call_date": "2026-09-02", "source_calls": ["T04"], "history": [], "client_id": "CL-04"}, {"event_type": "home_purchase", "person": "self", "status": "tentative", "event_date": null, "evidence_turns": [6], "evidence_quote": "Wife bol rahi hai ghar dekhte hain, par abhi kuch final nahi hai.", "needs_review": true, "last_call_id": "T05", "last_call_date": "2026-09-18", "source_calls": ["T05"], "history": [], "client_id": "CL-05"}, {"event_type": "job_change", "person": "self", "status": "planned", "event_date": "2026-11", "evidence_turns": [2, 4], "evidence_quote": "main company switch kar raha hoon. Notice period chal raha hai ... 1 November se", "needs_review": false, "last_call_id": "T05", "last_call_date": "2026-09-18", "source_calls": ["T05"], "history": [], "client_id": "CL-05"}, {"event_type": "retirement", "person": "self", "status": "planned", "event_date": "2027-03", "evidence_turns": [2], "evidence_quote": "अगले साल मार्च में मैं retire हो रहा हूँ", "needs_review": false, "last_call_id": "T07", "last_call_date": "2026-10-05", "source_calls": ["T07"], "history": [], "client_id": "CL-07"}, {"event_type": "wedding", "person": "daughter", "status": "planned", "event_date": "2026-11", "evidence_turns": [2], "evidence_quote": "Haan aa rahi he. Sir meri bety ki saadi fix ho gai he, twenty too november.", "needs_review": false, "last_call_id": "T10", "last_call_date": "2026-07-21", "source_calls": ["T10"], "history": [], "client_id": "CL-09"}, {"event_type": "wedding", "person": "son", "status": "completed", "event_date": "2025-12", "evidence_turns": [2], "evidence_quote": "Bete ki shaadi pichhle saal December mein hui thi na", "needs_review": false, "last_call_id": "T11", "last_call_date": "2026-09-25", "source_calls": ["T11"], "history": [], "client_id": "CL-10"}, {"event_type": "birth", "person": "grandchild", "status": "completed", "event_date": "2026-08", "evidence_turns": [4], "evidence_quote": "Ek good news hai, pichhle mahine pota hua hai!", "needs_review": false, "last_call_id": "T11", "last_call_date": "2026-09-25", "source_calls": ["T11"], "history": [], "client_id": "CL-10"}, {"event_type": "home_purchase", "person": "self", "status": "planned", "event_date": "2027", "evidence_turns": [4], "evidence_quote": "flat book kar diya hai Baner mein, possession agle saal Diwali pe milega", "needs_review": true, "last_call_id": "T12", "last_call_date": "2026-10-14", "source_calls": ["T12"], "history": [], "client_id": "CL-11"}];
+    let activeFilter = "all";
+    const bodyEl = document.getElementById("eventsBody");
+    const searchEl = document.getElementById("searchBox");
+    const typeEl = document.getElementById("typeFilter");
+
+    function esc(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function renderRows() {
+      const q = searchEl.value.trim().toLowerCase();
+      const etFilter = typeEl.value;
+      const rows = EVENTS.filter(ev => {
+        if (activeFilter === "review" && !ev.needs_review) return false;
+        if (["planned", "tentative", "completed", "cancelled"].includes(activeFilter) && ev.status !== activeFilter) return false;
+        if (etFilter !== "all" && ev.event_type !== etFilter) return false;
+        if (q) {
+          const hay = [
+            ev.client_id, ev.event_type, ev.person, ev.status,
+            ev.event_date || "", ev.evidence_quote, (ev.source_calls || []).join(" ")
+          ].join(" ").toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      if (!rows.length) {
+        bodyEl.innerHTML = '<tr><td colspan="6" class="muted" style="text-align:center;padding:22px;">No matching events found.</td></tr>';
+        return;
+      }
+
+      bodyEl.innerHTML = rows.map(ev => {
+        const lineage = (ev.source_calls || [ev.last_call_id]).join(" &rarr; ");
+        const hist = (ev.history || []).map(h =>
+          `Prior (${esc(h.call_id)}): ${esc(h.status)} ${esc(h.event_date || "no date")}`
+        ).join(" | ");
+        const reviewPill = ev.needs_review
+          ? '<span class="pill pill-review">Needs Review</span>'
+          : '<span class="pill pill-ok">Verified</span>';
+        const isPriorityEvent = ev.event_type === "wedding" || ev.event_type === "birth";
+        const eventClass = isPriorityEvent ? "event-highlight" : "";
+        const rowClass = isPriorityEvent ? "row-highlight" : "";
+        return `<tr class="${rowClass}">
+          <td><strong>${esc(ev.client_id)}</strong><div class="history-note">${esc(ev.last_call_date)}</div></td>
+          <td><strong class="${eventClass}">${esc(ev.event_type.replace(/_/g, " "))}</strong><div class="history-note">Person: ${esc(ev.person)}</div></td>
+          <td><span class="pill pill-${esc(ev.status)}">${esc(ev.status)}</span></td>
+          <td>${esc(ev.event_date || "Unspecified")}</td>
+          <td>${reviewPill}</td>
+          <td>
+            <div class="quote">"${esc(ev.evidence_quote)}"</div>
+            <div class="history-note">Calls: ${lineage} &middot; Turns: [${esc((ev.evidence_turns || []).join(", "))}]</div>
+            ${hist ? `<div class="history-note">${esc(hist)}</div>` : ""}
+          </td>
+        </tr>`;
+      }).join("");
+    }
+
+    document.querySelectorAll(".filter-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        activeFilter = btn.dataset.filter;
+        renderRows();
+      });
+    });
+    searchEl.addEventListener("input", renderRows);
+    typeEl.addEventListener("change", renderRows);
+    renderRows();
+  </script>
+</body>
+</html>

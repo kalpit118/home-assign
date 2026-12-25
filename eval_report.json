@@ -1,0 +1,241 @@
+{
+  "matching_criteria": {
+    "strict": "1-to-1 per-call match on (event_type, person, status, event_date).",
+    "core": "1-to-1 per-call match on (event_type, person, status) ignoring date granularity."
+  },
+  "total_labeled_calls": 12,
+  "strict": {
+    "tp": 11,
+    "fp": 2,
+    "fn": 0,
+    "precision": 0.8462,
+    "recall": 1.0,
+    "f1": 0.9167
+  },
+  "core": {
+    "tp": 11,
+    "fp": 2,
+    "fn": 0,
+    "precision": 0.8462,
+    "recall": 1.0,
+    "f1": 0.9167
+  },
+  "date_accuracy_on_core_matches": 1.0,
+  "needs_review_agreement_on_core_matches": 1.0,
+  "negative_calls": {
+    "total_empty_gold_calls": 4,
+    "false_alarm_calls": 1,
+    "specificity": 0.75
+  },
+  "by_event_type": {
+    "wedding": {
+      "tp": 5,
+      "fp": 1,
+      "fn": 0,
+      "precision": 0.8333,
+      "recall": 1.0,
+      "f1": 0.9091
+    },
+    "child_education": {
+      "tp": 1,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    "birth": {
+      "tp": 1,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    "home_purchase": {
+      "tp": 2,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    "job_change": {
+      "tp": 1,
+      "fp": 1,
+      "fn": 0,
+      "precision": 0.5,
+      "recall": 1.0,
+      "f1": 0.6667
+    },
+    "retirement": {
+      "tp": 1,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    }
+  },
+  "per_call": [
+    {
+      "call_id": "T01",
+      "client_id": "CL-01",
+      "gold_count": 1,
+      "pred_count": 1,
+      "strict_tp": 1,
+      "strict_fp": 0,
+      "strict_fn": 0,
+      "core_tp": 1,
+      "false_positives": [],
+      "false_negatives": []
+    },
+    {
+      "call_id": "T02",
+      "client_id": "CL-02",
+      "gold_count": 0,
+      "pred_count": 0,
+      "strict_tp": 0,
+      "strict_fp": 0,
+      "strict_fn": 0,
+      "core_tp": 0,
+      "false_positives": [],
+      "false_negatives": []
+    },
+    {
+      "call_id": "T03",
+      "client_id": "CL-03",
+      "gold_count": 0,
+      "pred_count": 2,
+      "strict_tp": 0,
+      "strict_fp": 2,
+      "strict_fn": 0,
+      "core_tp": 0,
+      "false_positives": [
+        {
+          "event_type": "job_change",
+          "person": "son",
+          "status": "planned",
+          "event_date": null,
+          "needs_review": false
+        },
+        {
+          "event_type": "wedding",
+          "person": "son",
+          "status": "tentative",
+          "event_date": null,
+          "needs_review": true
+        }
+      ],
+      "false_negatives": []
+    },
+    {
+      "call_id": "T04",
+      "client_id": "CL-04",
+      "gold_count": 1,
+      "pred_count": 1,
+      "strict_tp": 1,
+      "strict_fp": 0,
+      "strict_fn": 0,
+      "core_tp": 1,
+      "false_positives": [],
+      "false_negatives": []
+    },
+    {
+      "call_id": "T05",
+      "client_id": "CL-05",
+      "gold_count": 2,
+      "pred_count": 2,
+      "strict_tp": 2,
+      "strict_fp": 0,
+      "strict_fn": 0,
+      "core_tp": 2,
+      "false_positives": [],
+      "false_negatives": []
+    },
+    {
+      "call_id": "T06",
+      "client_id": "CL-06",
+      "gold_count": 0,
+      "pred_count": 0,
+      "strict_tp": 0,
+      "strict_fp": 0,
+      "strict_fn": 0,
+      "core_tp": 0,
+      "false_positives": [],
+      "false_negatives": []
+    },
+    {
+      "call_id": "T07",
+      "client_id": "CL-07",
+      "gold_count": 1,
+      "pred_count": 1,
+      "strict_tp": 1,
+      "strict_fp": 0,
+      "strict_fn": 0,
+      "core_tp": 1,
+      "false_positives": [],
+      "false_negatives": []
+    },
+    {
+      "call_id": "T08",
+      "client_id": "CL-08",
+      "gold_count": 0,
+      "pred_count": 0,
+      "strict_tp": 0,
+      "strict_fp": 0,
+      "strict_fn": 0,
+      "core_tp": 0,
+      "false_positives": [],
+      "false_negatives": []
+    },
+    {
+      "call_id": "T09",
+      "client_id": "CL-01",
+      "gold_count": 2,
+      "pred_count": 2,
+      "strict_tp": 2,
+      "strict_fp": 0,
+      "strict_fn": 0,
+      "core_tp": 2,
+      "false_positives": [],
+      "false_negatives": []
+    },
+    {
+      "call_id": "T10",
+      "client_id": "CL-09",
+      "gold_count": 1,
+      "pred_count": 1,
+      "strict_tp": 1,
+      "strict_fp": 0,
+      "strict_fn": 0,
+      "core_tp": 1,
+      "false_positives": [],
+      "false_negatives": []
+    },
+    {
+      "call_id": "T11",
+      "client_id": "CL-10",
+      "gold_count": 2,
+      "pred_count": 2,
+      "strict_tp": 2,
+      "strict_fp": 0,
+      "strict_fn": 0,
+      "core_tp": 2,
+      "false_positives": [],
+      "false_negatives": []
+    },
+    {
+      "call_id": "T12",
+      "client_id": "CL-11",
+      "gold_count": 1,
+      "pred_count": 1,
+      "strict_tp": 1,
+      "strict_fp": 0,
+      "strict_fn": 0,
+      "core_tp": 1,
+      "false_positives": [],
+      "false_negatives": []
+    }
+  ]
+}

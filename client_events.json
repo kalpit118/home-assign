@@ -1,0 +1,327 @@
+{
+  "generated_at": "2026-12-25T08:49:07.077193+00:00",
+  "summary": {
+    "total_clients": 11,
+    "total_calls": 12,
+    "total_current_events": 11,
+    "needs_review_count": 3,
+    "status_counts": {
+      "planned": 7,
+      "tentative": 2,
+      "completed": 2
+    }
+  },
+  "clients": {
+    "CL-01": {
+      "client_id": "CL-01",
+      "call_ids": [
+        "T01",
+        "T09"
+      ],
+      "last_call_date": "2026-10-20",
+      "events": [
+        {
+          "event_type": "wedding",
+          "person": "daughter",
+          "status": "planned",
+          "event_date": "2027-02",
+          "evidence_turns": [
+            4
+          ],
+          "evidence_quote": "Ab February mein karenge.",
+          "needs_review": false,
+          "last_call_id": "T09",
+          "last_call_date": "2026-10-20",
+          "source_calls": [
+            "T01",
+            "T09"
+          ],
+          "history": [
+            {
+              "status": "planned",
+              "event_date": "2026-12",
+              "call_id": "T01",
+              "call_date": "2026-08-12",
+              "evidence_turns": [
+                4
+              ],
+              "evidence_quote": "Haan, beti ki shaadi hai December mein. Venue book ho gaya hai.",
+              "needs_review": false
+            },
+            {
+              "status": "cancelled",
+              "event_date": "2026-12",
+              "call_id": "T09",
+              "call_date": "2026-10-20",
+              "evidence_turns": [
+                1,
+                2
+              ],
+              "evidence_quote": "shaadi ke liye December ka redemption process kar dein? ... Ruk jaiye, woh December wali date cancel ho gayi.",
+              "needs_review": false
+            }
+          ]
+        }
+      ]
+    },
+    "CL-02": {
+      "client_id": "CL-02",
+      "call_ids": [
+        "T02"
+      ],
+      "last_call_date": "2026-08-19",
+      "events": []
+    },
+    "CL-03": {
+      "client_id": "CL-03",
+      "call_ids": [
+        "T03"
+      ],
+      "last_call_date": "2026-08-27",
+      "events": [
+        {
+          "event_type": "wedding",
+          "person": "son",
+          "status": "tentative",
+          "event_date": null,
+          "evidence_turns": [
+            4
+          ],
+          "evidence_quote": "Do-teen saal baad dekhenge, woh bhi agar woh maane toh",
+          "needs_review": true,
+          "last_call_id": "T03",
+          "last_call_date": "2026-08-27",
+          "source_calls": [
+            "T03"
+          ],
+          "history": []
+        },
+        {
+          "event_type": "job_change",
+          "person": "son",
+          "status": "planned",
+          "event_date": null,
+          "evidence_turns": [
+            2
+          ],
+          "evidence_quote": "abhi toh woh naukri mein settle ho raha hai",
+          "needs_review": false,
+          "last_call_id": "T03",
+          "last_call_date": "2026-08-27",
+          "source_calls": [
+            "T03"
+          ],
+          "history": []
+        }
+      ]
+    },
+    "CL-04": {
+      "client_id": "CL-04",
+      "call_ids": [
+        "T04"
+      ],
+      "last_call_date": "2026-09-02",
+      "events": [
+        {
+          "event_type": "child_education",
+          "person": "son",
+          "status": "planned",
+          "event_date": "2027-09",
+          "evidence_turns": [
+            2,
+            4
+          ],
+          "evidence_quote": "beta agle saal MS ke liye jaa raha hai, Germany. Admit letter aa gaya. ... September intake.",
+          "needs_review": false,
+          "last_call_id": "T04",
+          "last_call_date": "2026-09-02",
+          "source_calls": [
+            "T04"
+          ],
+          "history": []
+        }
+      ]
+    },
+    "CL-05": {
+      "client_id": "CL-05",
+      "call_ids": [
+        "T05"
+      ],
+      "last_call_date": "2026-09-18",
+      "events": [
+        {
+          "event_type": "home_purchase",
+          "person": "self",
+          "status": "tentative",
+          "event_date": null,
+          "evidence_turns": [
+            6
+          ],
+          "evidence_quote": "Wife bol rahi hai ghar dekhte hain, par abhi kuch final nahi hai.",
+          "needs_review": true,
+          "last_call_id": "T05",
+          "last_call_date": "2026-09-18",
+          "source_calls": [
+            "T05"
+          ],
+          "history": []
+        },
+        {
+          "event_type": "job_change",
+          "person": "self",
+          "status": "planned",
+          "event_date": "2026-11",
+          "evidence_turns": [
+            2,
+            4
+          ],
+          "evidence_quote": "main company switch kar raha hoon. Notice period chal raha hai ... 1 November se",
+          "needs_review": false,
+          "last_call_id": "T05",
+          "last_call_date": "2026-09-18",
+          "source_calls": [
+            "T05"
+          ],
+          "history": []
+        }
+      ]
+    },
+    "CL-06": {
+      "client_id": "CL-06",
+      "call_ids": [
+        "T06"
+      ],
+      "last_call_date": "2026-09-22",
+      "events": []
+    },
+    "CL-07": {
+      "client_id": "CL-07",
+      "call_ids": [
+        "T07"
+      ],
+      "last_call_date": "2026-10-05",
+      "events": [
+        {
+          "event_type": "retirement",
+          "person": "self",
+          "status": "planned",
+          "event_date": "2027-03",
+          "evidence_turns": [
+            2
+          ],
+          "evidence_quote": "अगले साल मार्च में मैं retire हो रहा हूँ",
+          "needs_review": false,
+          "last_call_id": "T07",
+          "last_call_date": "2026-10-05",
+          "source_calls": [
+            "T07"
+          ],
+          "history": []
+        }
+      ]
+    },
+    "CL-08": {
+      "client_id": "CL-08",
+      "call_ids": [
+        "T08"
+      ],
+      "last_call_date": "2026-10-08",
+      "events": []
+    },
+    "CL-09": {
+      "client_id": "CL-09",
+      "call_ids": [
+        "T10"
+      ],
+      "last_call_date": "2026-07-21",
+      "events": [
+        {
+          "event_type": "wedding",
+          "person": "daughter",
+          "status": "planned",
+          "event_date": "2026-11",
+          "evidence_turns": [
+            2
+          ],
+          "evidence_quote": "Haan aa rahi he. Sir meri bety ki saadi fix ho gai he, twenty too november.",
+          "needs_review": false,
+          "last_call_id": "T10",
+          "last_call_date": "2026-07-21",
+          "source_calls": [
+            "T10"
+          ],
+          "history": []
+        }
+      ]
+    },
+    "CL-10": {
+      "client_id": "CL-10",
+      "call_ids": [
+        "T11"
+      ],
+      "last_call_date": "2026-09-25",
+      "events": [
+        {
+          "event_type": "wedding",
+          "person": "son",
+          "status": "completed",
+          "event_date": "2025-12",
+          "evidence_turns": [
+            2
+          ],
+          "evidence_quote": "Bete ki shaadi pichhle saal December mein hui thi na",
+          "needs_review": false,
+          "last_call_id": "T11",
+          "last_call_date": "2026-09-25",
+          "source_calls": [
+            "T11"
+          ],
+          "history": []
+        },
+        {
+          "event_type": "birth",
+          "person": "grandchild",
+          "status": "completed",
+          "event_date": "2026-08",
+          "evidence_turns": [
+            4
+          ],
+          "evidence_quote": "Ek good news hai, pichhle mahine pota hua hai!",
+          "needs_review": false,
+          "last_call_id": "T11",
+          "last_call_date": "2026-09-25",
+          "source_calls": [
+            "T11"
+          ],
+          "history": []
+        }
+      ]
+    },
+    "CL-11": {
+      "client_id": "CL-11",
+      "call_ids": [
+        "T12"
+      ],
+      "last_call_date": "2026-10-14",
+      "events": [
+        {
+          "event_type": "home_purchase",
+          "person": "self",
+          "status": "planned",
+          "event_date": "2027",
+          "evidence_turns": [
+            4
+          ],
+          "evidence_quote": "flat book kar diya hai Baner mein, possession agle saal Diwali pe milega",
+          "needs_review": true,
+          "last_call_id": "T12",
+          "last_call_date": "2026-10-14",
+          "source_calls": [
+            "T12"
+          ],
+          "history": []
+        }
+      ]
+    }
+  }
+}
