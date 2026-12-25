@@ -2,6 +2,10 @@
 
 Extracts family life events from Hindi–English investment-counsellor transcripts, repairs malformed LLM replies, blocks PII/health leaks, aggregates client timelines (`client_events.json`), evaluates Precision/Recall (`evaluate.py`), and renders an offline interactive dashboard (`dashboard.html`).
 
+**Live Dashboard:** [https://kalpit118.github.io/home-assign/dashboard.html](https://kalpit118.github.io/home-assign/dashboard.html)
+
+[![Client Life-Events Intelligence Dashboard](assets/dashboard-preview.png)](https://kalpit118.github.io/home-assign/dashboard.html)
+
 ## Quickstart
 
 ```bash
@@ -63,6 +67,4 @@ python -m unittest discover -s tests -v          # offline unit tests (16 tests)
 2. Add sub-event descriptors (e.g., `"elder daughter"`, `"Baner flat"`) in `client_events.json` to avoid collisions on repeated `(event_type, person)` roles.
 3. Expand `labels.jsonl` to 75–100 longer anonymized transcripts and tighten `T03`-style negative few-shot guards.
 4. Upgrade `run_pipeline.py` to `asyncio` concurrency with checkpoint resume and dead-letter export.
-
----
 
